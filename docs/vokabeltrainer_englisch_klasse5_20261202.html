@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#edf4fa"><title>Englisch Vokabeltrainer – Klasse 5</title><style>:root{font-family:system-ui,-apple-system,Arial,sans-serif;color:#17324a;background:#edf4fa}*{box-sizing:border-box}body{margin:0}.app{max-width:620px;margin:auto;padding:22px 17px 50px}h1{font-size:1.75rem;margin:7px 0 5px}.muted{color:#637789;font-size:.91rem}.panel{background:white;border-radius:23px;padding:23px;margin-top:18px;box-shadow:0 9px 28px #20446616}.settings{display:grid;grid-template-columns:1fr 1fr;gap:10px}select,button{font:inherit}select{width:100%;border:1px solid #cbd9e5;border-radius:11px;padding:12px;background:white;color:#17324a}label{font-size:.84rem;color:#496176}button{border:0;border-radius:13px;padding:15px 12px;font-weight:700;cursor:pointer}button:disabled{opacity:.45}.primary{background:#155fba;color:white}.good{background:#d9f5e5;color:#11613b}.bad{background:#ffe2dd;color:#9b3328}.secondary{background:#e9f0f7;color:#244965}.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions .wide{grid-column:1/-1}.card{text-align:center;min-height:310px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}.tag{font-size:.8rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#537a9d}.word{font-size:clamp(1.7rem,7vw,2.55rem);line-height:1.2;font-weight:750;overflow-wrap:anywhere}.answer{font-size:clamp(1.45rem,6vw,2.15rem);color:#1262b7;font-weight:750;line-height:1.3}.hint{color:#637789;font-size:.88rem}.stats{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}.stat{font-size:.88rem;color:#506d83}.stat strong{color:#183a54}.bar{height:9px;border-radius:12px;background:#dae5ed;overflow:hidden;margin-top:13px}.fill{height:100%;width:0;background:#25a777;transition:width .2s}.hidden{display:none!important}.tiny{font-size:.78rem;color:#61788b;line-height:1.5}.footer{margin-top:16px;display:flex;justify-content:space-between;gap:10px;align-items:center}.link{background:transparent;color:#365e82;text-decoration:underline;padding:8px}.switch{display:flex;align-items:center;gap:8px;margin-top:15px}.switch input{width:18px;height:18px}#notice{min-height:20px;color:#a04a25;font-size:.83rem;margin-top:8px}@media(max-width:380px){.app{padding:13px}.panel{padding:17px}}
+body{min-width:280px}.settings>div:last-child{grid-column:1/-1}.word,.answer{max-width:100%}.answer{margin:5px 0 14px}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #d88a14;outline-offset:3px}.card{min-height:260px}#speak{font-size:.9rem}.footer{align-items:flex-start}.footer .link{flex-shrink:0}.stats{gap:9px}.notice:empty{display:none}.tiny{margin:12px 0}.panel{margin-top:16px}@media(max-width:380px){.settings{grid-template-columns:1fr}.settings>div:last-child{grid-column:auto}.word{font-size:1.75rem}.footer{flex-wrap:wrap}}</style></head>
+<body><main class="app">
+<div class="tag">Englisch lernen · Klasse 5</div>
+<h1>Mein Vokabeltrainer 🇬🇧</h1>
+<div class="muted">25 Vokabeln · Schule und Unterricht</div>
+<section class="panel" aria-label="Lerneinstellungen"><div class="settings">
+<div><label for="category">Lernbereich</label><select id="category"><option value="alle">Alle 25 Vokabeln</option><option value="schule">Schule & Unterricht</option><option value="verben">Verben & Ausdrücke</option><option value="alltag">Alltag & Eigenschaften</option></select></div>
+<div><label for="mode">Auswahl</label><select id="mode"><option value="alle">Alle üben</option><option value="schwer">Nur schwierige</option></select></div>
+<div><label for="direction">Lernrichtung</label><select id="direction"><option value="de-en">Deutsch → Englisch</option><option value="en-de">Englisch → Deutsch</option></select></div>
+</div><label class="switch"><input id="auto" type="checkbox" checked> Englisch automatisch vorlesen</label><div id="notice" class="notice" aria-live="polite"></div></section>
+<section class="panel" aria-label="Lernkarten"><div class="stats"><span class="stat">Karte <strong id="position">1 / 25</strong></span><span class="stat">Gewusst: <strong id="known">0</strong></span><span class="stat">Noch üben: <strong id="missed">0</strong></span></div>
+<div class="bar" role="progressbar" aria-label="Rundenfortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar"><div class="fill" id="fill"></div></div>
+<div class="card" aria-live="polite"><div class="tag" id="topic"></div><div class="word" id="question"></div><div id="answerBox" class="hidden"><div class="hint" id="answerLang"></div><div class="answer" id="answer"></div><button class="secondary" id="speak" type="button">🔊 Englisch anhören</button></div><div id="prompt" class="hint">Überlege zuerst selbst, dann decke die Lösung auf.</div></div>
+<div class="actions"><button class="primary wide" id="reveal" type="button">Englisch anzeigen & hören</button><button class="bad hidden" id="wrong" type="button">↻ Noch üben</button><button class="good hidden" id="right" type="button">✓ Gewusst</button></div></section>
+<div class="footer"><span class="tiny" id="storageInfo">Dein Lernfortschritt wird auf diesem Gerät gespeichert.</span><button class="link" id="reset" type="button">Fortschritt löschen</button></div><p class="tiny">Die Vokabelkarten funktionieren ohne Internet. Zum Vorlesen wird die englische Stimme deines Browsers oder Geräts verwendet. Für Offline-Audio muss eine passende englische Offline-Stimme verfügbar sein.</p></main>
+<script>
+'use strict';
+const raw = [
+  [
+    "schule",
+    "Seite",
+    "page"
+  ],
+  [
+    "schule",
+    "Arbeitsheft",
+    "workbook"
+  ],
+  [
+    "schule",
+    "Unterricht",
+    "class"
+  ],
+  [
+    "verben",
+    "zuhören",
+    "to listen"
+  ],
+  [
+    "verben",
+    "vergessen",
+    "to forget"
+  ],
+  [
+    "verben",
+    "setzen, legen",
+    "to put"
+  ],
+  [
+    "schule",
+    "in der Pause",
+    "at break"
+  ],
+  [
+    "schule",
+    "Schulstunde",
+    "lesson"
+  ],
+  [
+    "schule",
+    "Stundenplan",
+    "timetable"
+  ],
+  [
+    "schule",
+    "Frau",
+    "Ms."
+  ],
+  [
+    "schule",
+    "Schulfach",
+    "subject"
+  ],
+  [
+    "alltag",
+    "einfach",
+    "easy"
+  ],
+  [
+    "verben",
+    "du hast recht",
+    "you're right"
+  ],
+  [
+    "verben",
+    "gut sein in",
+    "to be good at"
+  ],
+  [
+    "schule",
+    "Rechtschreibung",
+    "spelling"
+  ],
+  [
+    "alltag",
+    "Witz",
+    "joke"
+  ],
+  [
+    "alltag",
+    "lustig, witzig",
+    "funny"
+  ],
+  [
+    "alltag",
+    "interessant",
+    "interesting"
+  ],
+  [
+    "alltag",
+    "am Dienstag",
+    "on Tuesday"
+  ],
+  [
+    "alltag",
+    "Tag",
+    "day"
+  ],
+  [
+    "verben",
+    "buchstabieren",
+    "to spell"
+  ],
+  [
+    "alltag",
+    "wie",
+    "like"
+  ],
+  [
+    "alltag",
+    "dein, deine",
+    "your"
+  ],
+  [
+    "schule",
+    "Überprüfen der Anwesenheit",
+    "registration"
+  ],
+  [
+    "schule",
+    "Übung",
+    "exercise"
+  ]
+];
+
+const cards=raw.map((r,i)=>({id:String(i),cat:r[0],de:r[1],en:r[2]}));
+const $=id=>document.getElementById(id);
+const key='en-klasse5-trainer-progress-v1';
+const catNames={schule:'Schule & Unterricht',verben:'Verben & Ausdrücke',alltag:'Alltag & Eigenschaften'};
+let progress={},storageOK=true;
+try {const saved=JSON.parse(localStorage.getItem(key)||'{}'); if(saved && typeof saved==='object' && !Array.isArray(saved))progress=saved;} catch(e){storageOK=false;}
+let queue=[],current=null,shown=false,done=0,sessionKnown=0,sessionMissed=0,total=0;
+function storageWarning(){if(!storageOK)$('storageInfo').textContent='Der Browser erlaubt keine dauerhafte Speicherung. Der Fortschritt gilt nur für diese Sitzung.';}
+function save(){try{localStorage.setItem(key,JSON.stringify(progress));}catch(e){storageOK=false;storageWarning();}}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function pool(){return cards.filter(c=>($('category').value==='alle'||c.cat===$('category').value)&&($('mode').value==='alle'||progress[c.id]?.difficult===true));}
+function stopAudio(){try{if('speechSynthesis' in window)window.speechSynthesis.cancel();}catch(e){}}
+function build(){stopAudio();queue=shuffle(pool());total=queue.length;current=null;done=0;sessionKnown=0;sessionMissed=0;$('notice').textContent='';next();}
+function toggle(id,visible){$(id).classList.toggle('hidden',!visible);}
+function next(){
+  shown=false;current=queue.shift()||null;
+  toggle('answerBox',false);toggle('right',false);toggle('wrong',false);toggle('reveal',true);toggle('prompt',true);
+  if(!current){
+    const empty=total===0;
+    $('topic').textContent=empty?'Alles im grünen Bereich':'Fertig';
+    $('question').textContent=empty?'Keine schwierigen Karten mehr.':'Runde geschafft! 🎉';
+    $('prompt').textContent=empty?'Wähle „Alle üben“, um wieder alle Karten zu sehen.':'Super! Du hast alle Karten dieser Runde gewusst.';
+    $('reveal').textContent='Neue Runde starten';
+    $('position').textContent=total+' / '+total;stats();return;
+  }
+  const forward=$('direction').value==='de-en';
+  $('topic').textContent=catNames[current.cat]+' · '+(forward?'Deutsch → Englisch':'Englisch → Deutsch');
+  $('question').textContent=forward?current.de:current.en;
+  $('answerLang').textContent=forward?'Englisch':'Deutsch';
+  $('answer').textContent=forward?current.en:current.de;
+  $('prompt').textContent='Überlege zuerst selbst, dann decke die Lösung auf.';
+  $('reveal').textContent=forward?($('auto').checked?'Englisch anzeigen & hören':'Englisch anzeigen'):'Deutsch anzeigen';
+  $('position').textContent=(done+1)+' / '+(done+queue.length+1);
+  stats();
+}
+function stats(){
+  $('known').textContent=sessionKnown;$('missed').textContent=sessionMissed;
+  const pct=total?Math.round(100*sessionKnown/total):100;
+  $('fill').style.width=pct+'%';$('bar').setAttribute('aria-valuenow',String(pct));
+}
+function speak(){
+  if(!current)return;
+  if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined'){$('notice').textContent='Dieser Browser unterstützt keine Sprachausgabe.';return;}
+  try{
+    stopAudio();const u=new SpeechSynthesisUtterance(current.en==='Ms.'?'Miz':current.en);
+    u.lang='en-GB';u.rate=.83;
+    const voices=speechSynthesis.getVoices();
+    const english=voices.find(v=>v.lang.toLowerCase()==='en-gb'&&v.localService)||voices.find(v=>v.lang.toLowerCase()==='en-gb')||voices.find(v=>v.lang.toLowerCase().startsWith('en')&&v.localService)||voices.find(v=>v.lang.toLowerCase().startsWith('en'));
+    if(english){u.voice=english;u.lang=english.lang;}
+    $('notice').textContent='';
+    u.onerror=e=>{if(e.error!=='canceled'&&e.error!=='interrupted')$('notice').textContent='Vorlesen nicht verfügbar. Prüfe, ob eine englische Sprachstimme installiert ist.';};
+    speechSynthesis.speak(u);
+  }catch(e){$('notice').textContent='Vorlesen ist auf diesem Gerät gerade nicht verfügbar.';}
+}
+function reveal(){
+  if(!current){build();return;} if(shown)return;
+  shown=true;toggle('answerBox',true);toggle('prompt',false);toggle('reveal',false);toggle('right',true);toggle('wrong',true);
+  if($('auto').checked)speak();
+}
+function rate(ok){
+  if(!current||!shown)return;
+  stopAudio();const id=current.id,p=progress[id]||{good:0,miss:0,difficult:false};
+  if(ok){p.good=(p.good||0)+1;p.difficult=false;sessionKnown++;}
+  else{p.miss=(p.miss||0)+1;p.difficult=true;sessionMissed++;queue.splice(Math.min(3,queue.length),0,current);}
+  progress[id]=p;save();done++;next();
+}
+$('reveal').addEventListener('click',reveal);$('speak').addEventListener('click',speak);
+$('right').addEventListener('click',()=>rate(true));$('wrong').addEventListener('click',()=>rate(false));
+for(const id of ['category','mode','direction'])$(id).addEventListener('change',build);
+$('auto').addEventListener('change',()=>{if(!$('auto').checked)stopAudio();if(current&&!shown&&$('direction').value==='de-en')$('reveal').textContent=$('auto').checked?'Englisch anzeigen & hören':'Englisch anzeigen';});
+$('reset').addEventListener('click',()=>{if(confirm('Gesamten gespeicherten Lernfortschritt wirklich löschen?')){progress={};save();build();}});
+storageWarning();build();
+</script></body></html>
